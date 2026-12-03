@@ -57,9 +57,9 @@ Energy has the same problem as time: a lone energy has no zero to be measured ag
 
 6. It goes further. Which events a light signal can connect, plus how fast clocks run, is mathematically enough to fix the whole geometry. The first sets the shape, the second sets the scale.
 
-7. One honest limit. Building space this way needs events and light to exist already. Where those come from is still open.
+7. Building space this way needs events, typically linked by light. Where those events come from is still open.
 
-8. So what if space isn't a stage the clocks sit on, but space is built from the time differences between them, passed by light?
+8. So what if space isn't a stage the clocks sit on, but is built from the time differences between them, and light only reads it?
 
 ## Notes
 - Thread 3 tweet 2 uses sound, not light; same principle (signal speed times time gap).
