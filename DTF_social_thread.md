@@ -20,3 +20,49 @@
 
 ## Held back (possible follow-up tweet)
 Energy has the same problem as time: a lone energy has no zero to be measured against. Only differences, a gap between two levels or a rate against another clock, ever show up.
+
+---
+
+# Thread 2: energy and the first comparison
+
+1. Quick test: how do you measure energy? Every method compares two rates: the thing you're measuring and your own clock. Light's frequency against a lab oscillator. How fast something speeds up against a clock.
+
+2. Now take the clocks away. The energy could still be there. You just couldn't read it. Nothing to compare it against.
+
+3. Zoom out to the whole universe. Compared to what? There is nothing outside it to compare with.
+
+4. Physics has a version of this. In the standard closed-universe picture, the total energy comes out zero. Matter counts positive, gravity counts negative, and the books balance. The equation that says so has no time in it.
+
+5. So with no clocks, there's no way to read energy, and no time either. They go missing together.
+
+6. Now add one clock. What does it tell you? Nothing useful. It ticks, but it only ever says "one tick per tick". A rate needs something to run against.
+
+7. Add a second clock. Now one can run faster or slower than the other. That comparison is the first measurement of time and energy at once. Nothing was created. It became readable.
+
+8. What if physics starts from that first comparison? That's what DTF is about.
+
+---
+
+# Thread 3: from two clocks to space
+
+1. So far we have two clocks being compared. No space yet. Where does distance come from?
+
+2. You already know one way. Count the seconds between lightning and thunder and you know how far away the storm is. A time gap became a distance.
+
+3. Light does it better. Clock A sends a flash, a mirror at B sends it back, and A counts the ticks. Half the count, times c, is the distance. One clock, one round trip, no master clock. That is how the meter is defined.
+
+4. GPS is the same trick at scale. Your phone works out where you are by comparing time stamps from several satellites. The differences in arrival time are your position. It only works because engineers correct for clocks running at different rates.
+
+5. It holds in general relativity too. Doing this at every point gives back the spatial geometry GR uses. That is a textbook result (the radar metric).
+
+6. It goes further. Which events a light signal can connect, plus how fast clocks run, is mathematically enough to fix the whole geometry. The first sets the shape, the second sets the scale.
+
+7. One honest limit. Building space this way needs events and light to exist already. Where those come from is still open.
+
+8. So what if space isn't a stage the clocks sit on, but space is built from the time differences between them, passed by light?
+
+## Notes
+- Thread 3 tweet 2 uses sound, not light; same principle (signal speed times time gap).
+- Thread 3 tweet 4: GPS receivers already know satellite positions, so this shows distance read from time gaps, not space built from nothing. Tweet 7 carries that limit.
+- Thread 3 tweet 7 corresponds to open item O3 in the OnePrimitive paper.
+- Held back for Thread 4: no global "now" (local-now), gravity as slower clocks.
