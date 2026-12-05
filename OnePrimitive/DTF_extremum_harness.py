@@ -133,6 +133,24 @@ def entropy():
     m = np.linspace(-0.99, 0.99, 9); yy = m**2/(1-m**2); Fy = np.sqrt(yy*(1+yy)) - np.arcsinh(np.sqrt(yy)); Fm = m/(1-m**2) - np.arctanh(m)
     print(f"F in the share mu=g/k:  F = mu/(1-mu^2) - artanh(mu), artanh(mu) = 1/2 logit(p), p=(1+mu)/2 ; max|F(y)-F(mu)| = {np.max(abs(abs(Fy)*np.sign(m)-Fm)):.1e}")
 
+def maxent():
+    """Gaussian-channel (Shannon-Hartley) route: signal power g^2 (local gradient) over noise power a0^2 (cosmic spread)."""
+    y = np.logspace(-4, 7, 4001); N = np.sqrt(1 + y)  # y>=1e-4: N-1 cancels in float below that
+    Fq = np.sqrt(y*(1+y)) - np.arcsinh(np.sqrt(y))
+    print("capacity C=1/2 ln(1+g^2/a0^2) nats => distinguishable levels N=e^C=kappa/a0=sqrt(1+y)  [Shannon-Hartley]; mu=sqrt(1-1/N^2)=g/kappa")
+    print(f"F(N)=N sqrt(N^2-1)-arccosh(N) vs F(y): max rel err {np.max(abs((N*np.sqrt(N*N-1)-np.arccosh(N))/Fq-1)):.1e}")
+    cands = {"KL shift, width a0 (Newton)": lambda y: y, "KL shift, width kappa": lambda y: y - .5*np.log1p(y),
+             "KL width change": lambda y: y - np.log1p(y), "Gauss-flux share of capacity (DTF)": lambda y: np.sqrt(y*(1+y)) - np.arcsinh(np.sqrt(y))}
+    print(f"{'candidate F(y)':<36}{'small-y exp':>12}{'large-y: F-y ~ c ln y, c':>26}")
+    for n, f in cands.items():
+        e = np.log(f(1e-6)/f(1e-7))/np.log(10); c = (f(1e6)-1e6 - (f(1e4)-1e4))/np.log(1e6/1e4)
+        print(f"{n:<36}{e:>12.3f}{c:>26.3f}")
+    print("target (flat curves + Newtonian limit): exponent 1.5, c=-0.5 -> only the capacity/flux form hits both; KL-shift hits c=-0.5 but is linear (not cubic) at small y")
+    c_, G, hb, Mpc = 2.99792458e8, 6.6743e-11, 1.054571817e-34, 3.0856775815e22; H0 = 67.4e3/Mpc; a0 = c_*H0/(2*np.pi)
+    SH = np.pi*c_**5/(G*hb*H0**2)
+    print(f"G role: Newtonian field energy g^2/8piG = (a0^2/4piG) * KL, KL=y/2 nats  => G = a0^2/(4 pi * energy-per-nat-per-volume)")
+    print(f"G <-> horizon count: G = pi c^5/(hbar H0^2 S_H), S_H={SH:.2e} nats (circular unless S_H is derived); one H0-quantum per R_H^3 misses G by {(a0**2/(8*np.pi*hb*H0**4/c_**3))/G:.1e}")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
@@ -140,4 +158,5 @@ if __name__ == "__main__":
     if "--controls" in A: controls()
     if "--lagrangian" in A: lagrangian()
     if "--entropy" in A: entropy()
+    if "--maxent" in A: maxent()
     if "--plot" in A: plot()
