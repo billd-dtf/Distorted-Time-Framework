@@ -1,0 +1,90 @@
+"""Token-lean harness: WHY does g_obs-g_bar have a max, and what sets where it sits?
+Units G=a0=1.  Each candidate is g(M,r).  One table out; --plot for the figure; --why for the derivation checks.
+  python3 DTF_extremum_harness.py [--only SUBSTR] [--plot] [--why]
+"""
+import sys, numpy as np
+PHI = (1 + 5**.5) / 2
+
+def inv(mu):
+    """g(x) from x = g*mu(g), vectorised bisection in log g (mu monotone)."""
+    def g(x):
+        x = np.atleast_1d(x).astype(float); lo = np.full_like(x, -9.); hi = np.full_like(x, 10.)
+        for _ in range(70):
+            m = (lo + hi) / 2; v = 10**m * mu(10**m)
+            up = v < x; lo = np.where(up, m, lo); hi = np.where(up, hi, m)
+        return 10**((lo + hi) / 2)
+    return g
+
+ACC = {  # acceleration-controlled: g depends on M,r only via g_N=M/r^2
+ "DTF quad (n=2)": lambda x: np.sqrt((x**2 + x*np.sqrt(x**2 + 4)) / 2),
+ "simple   (n=1)": lambda x: (x + np.sqrt(x**2 + 4*x)) / 2,
+ "RAR exp":        lambda x: x / (1 - np.exp(-np.sqrt(x))),
+ "n=4":  inv(lambda y: y / (1 + y**4)**.25),
+ "n=8":  inv(lambda y: y / (1 + y**8)**.125),
+ "n=32": inv(lambda y: y / (1 + y**32)**(1/32)),
+}
+def dens(k):  # user's idea: far law is native (g=sqrt(M)/r); Newtonian takes over where mean density rho>rho_c
+    rc = 3 / (4*np.pi)
+    def f(M, r):
+        gN = M / r**2; gf = np.sqrt(M) / r; rho = 3*M / (4*np.pi*r**3)
+        w = 1 / (1 + (rc / rho)**k); return w*gN + (1 - w)*gf
+    return f
+CANDS = {n: (lambda f: (lambda M, r: f(M / r**2)))(f) for n, f in ACC.items()}
+CANDS.update({"density gate k=1": dens(1), "density gate k=3": dens(3)})
+
+def xview(f):
+    x = np.logspace(-4, 4, 4001); g = f(x); d = g - x; lx = np.log(x)
+    i = int(np.argmax(d)); s = np.gradient(np.log(g), lx); ds = np.gradient(s, lx)
+    p = np.log(d[3000] / d[4000]) / (lx[4000] - lx[3000]) if d[4000] > 1e-300 else np.inf
+    return x[i], d[i], g[i], x[int(np.argmax(ds))], p
+
+def mscan(fMr):
+    Ms = np.logspace(-2, 4, 13); rs, ex = [], 1.0
+    for M in Ms:
+        r = np.logspace(-3, 4, 3001) * np.sqrt(M); d = fMr(M, r) - M / r**2; rs.append(r[int(np.argmax(d))])
+    e = np.polyfit(np.log(Ms), np.log(rs), 1)[0]
+    gN = 0.5; g = np.array([fMr(M, np.sqrt(M / gN)) for M in Ms]); scat = np.std(np.log10(g))
+    mn = min(float(np.min(fMr(M, np.logspace(-3, 4, 2001)*np.sqrt(M)) / (M / (np.logspace(-3, 4, 2001)*np.sqrt(M))**2))) for M in Ms)
+    return e, scat, mn
+
+def table(only=""):
+    print(f"{'candidate':<17}{'x*=gN@max':>10}{'D*/a0':>7}{'g*/a0':>7}{'x@infl':>8}{'tail p':>7}{'r*~M^e':>8}{'scat dex':>9}{'min g/gN':>9}")
+    for n, f in CANDS.items():
+        if only and only not in n: continue
+        e, sc, mn = mscan(f)
+        v = xview(ACC[n]) if n in ACC else (np.nan,)*5
+        print(f"{n:<17}{v[0]:>10.3f}{v[1]:>7.3f}{v[2]:>7.3f}{v[3]:>8.3f}{v[4]:>7.2f}{e:>8.3f}{sc:>9.3f}{mn:>9.3f}")
+    print("D*=max(g-gN); tail p: D~x^-p at large x; scat: spread of log g at fixed gN over 6 decades of M; min g/gN<1 => weaker than baryons")
+
+def why():
+    g = ACC["DTF quad (n=2)"]; x = np.logspace(-3, 3, 200001); d = g(x) - x; i = np.argmax(d)
+    u = 1/PHI; gs = np.sqrt(u); xs = u/np.sqrt(1 + u)
+    print(f"max of D=g-gN <=> dgN/dg = 1.  quad mu: gN=g^2/sqrt(g^2+1) -> dgN/dg=g(g^2+2)/(g^2+1)^1.5=1 -> u^2+u-1=0, u=g^2=1/phi")
+    print(f"analytic: g*={gs:.5f} x*={xs:.5f} D*={gs-xs:.5f} | numeric: x*={x[i]:.5f} D*={d[i]:.5f}")
+    xs_ = ACC["simple   (n=1)"](x) - x
+    print(f"max is NOT forced: it needs the tail D->0.  quad: D*x->{d[-1]*x[-1]:.3f} (=a0^2/2, 1-mu~a0^2/2a^2).  simple (kappa=a+a0): D(1e3)={xs_[-1]:.3f}->a0 const, no max")
+    print("=> the max is the fingerprint of QUADRATURE (squares add) vs additive; it is where the cosmic share is being washed out fastest")
+    print("location set by sharpness: n=2,4,8,32 above -> x* moves toward 1/4 (hard-cut limit sqrt(x)-x peak)")
+
+def plot():
+    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 5.2)); x = np.logspace(-3, 2, 800)
+    for n, f in ACC.items():
+        d = f(x) - x; i = np.argmax(d); l, = a.semilogx(x, d, label=n, lw=2.2 if "DTF" in n else 1.2); a.plot(x[i], d[i], "o", c=l.get_color())
+    a.set(xlabel=r"$g_N/a_0$", ylabel=r"$(g-g_N)/a_0$", title="extra gravity: max is forced; sharpness sets where"); a.legend(fontsize=8); a.grid(alpha=.3)
+    r = np.logspace(-2, 2, 600)
+    b.loglog(r, 1/r, ":", c="gray", label="far law  $\\sqrt{GMa_0}/r$"); b.loglog(r, 1/r**2, "--", c="k", label="Newton (M=1)")
+    b.loglog(r, CANDS["DTF quad (n=2)"](1, r), c="C3", lw=2, label="DTF bend (M=1)")
+    rt = 1.0; b.axvline(rt, c="C3", ls=":", lw=1)
+    for M, ls in ((1, "-"), (100, "--")):
+        rr = r * np.sqrt(M); b.loglog(rr, CANDS["density gate k=3"](M, rr), ls, c="C0", label=f"density gate k=3 (M={M})")
+    b.loglog(r*10, M/(r*10)**2, ":", c="k", lw=.8, label="Newton (M=100)")
+    b.loglog(r*10, CANDS["DTF quad (n=2)"](100, r*10), c="C3", ls="--", lw=1.2, label="DTF (M=100)")
+    b.set(xlabel="r", ylabel="g", title="point mass: acceleration gate vs density gate (G=a0=1)"); b.legend(fontsize=7); b.grid(alpha=.3, which="both")
+    fig.tight_layout(); fig.savefig("DTF_extremum.png", dpi=130); print("DTF_extremum.png")
+
+if __name__ == "__main__":
+    A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
+    table(only)
+    if "--why" in A: why()
+    if "--plot" in A: plot()
