@@ -165,6 +165,21 @@ def relation():
         print(f"{lab}: R_eh={R/(c_*yr*1e9):.2f} Gly  S_eh={S:.2e} nats  dlnS/dt=2(H-c/R)={2*(H-c_/R)*yr:.2e}/yr")
     print("if G = pi R_eh^2 c^3/(hbar S) with S fixed, dlnG/dt = 2(H-c/R) ~1e-11/yr; lunar-laser/planetary bounds on Gdot/G are ~1e-13/yr (from memory, not rechecked) => S must track R^2, or G is not tied to the evolving horizon")
 
+def phase():
+    """Entropy vs phase: Shannon entropy of a clock's phase distribution; coherence order parameter; link to the a0 knee."""
+    ph = np.linspace(0, 2*np.pi, 8192, endpoint=False); dp = ph[1]-ph[0]; n = np.arange(1, 80)
+    print(f"{'sigma_phi (rad)':>15}{'S wrapped (nats)':>18}{'order param r':>15}   [synced: sigma=0 -> S=-inf(delta; S=0 on N=1 cells); uniform: ln2pi={np.log(2*np.pi):.3f}]")
+    for sg in (0.05, 0.3, 1.0, 2.0, 4.0):
+        r = np.exp(-n**2*sg**2/2); p = (1 + 2*np.sum(r[:, None]*np.cos(n[:, None]*ph[None, :]), 0))/(2*np.pi); p = np.clip(p, 1e-300, None)
+        print(f"{sg:>15.2f}{-np.sum(p*np.log(p))*dp:>18.4f}{np.exp(-sg**2/2):>15.4f}")
+    c_, Mpc = 2.99792458e8, 3.0856775815e22; H0 = 67.4e3/Mpc; a0 = c_*H0/(2*np.pi); duH = a0*(c_/H0)/c_**2
+    print(f"g=a0 across R_H=c/H0: delta u = gR_H/c^2 = {duH:.4f} = 1/2pi ({1/(2*np.pi):.4f}) => s=g/a0 = 2pi*delta u_H: s=1 is one radian of phase across the horizon")
+    qd = inv(lambda t: t/np.sqrt(1+t*t)); x = np.logspace(-3, 3, 600)
+    def coh(k): return inv(lambda t: np.sqrt(-np.expm1(-(t/k)**2/2)))   # decohered fraction mu^2 = 1 - r, r=exp(-s^2/2), a0 -> k*a0
+    best = min(((np.max(abs(np.log10(qd(x)/coh(k)(x)))), k) for k in np.linspace(.4, 2.0, 41)))
+    d1 = np.max(abs(np.log10(qd(x)/coh(1.0)(x)))); gc = coh(best[1])(x); dd = gc - x
+    print(f"phase-coherence mu=sqrt(1-r) vs quadrature: max gap {d1:.3f} dex at k=1; best a0 rescale k={best[1]:.2f} -> {best[0]:.3f} dex (SPARC scatter ~0.2 dex); coherence Delta peaks at gN={x[np.argmax(dd)]:.3f} a0 (quad 0.486), tail ~exp not 1/x")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
@@ -174,4 +189,5 @@ if __name__ == "__main__":
     if "--entropy" in A: entropy()
     if "--maxent" in A: maxent()
     if "--relation" in A: relation()
+    if "--phase" in A: phase()
     if "--plot" in A: plot()
