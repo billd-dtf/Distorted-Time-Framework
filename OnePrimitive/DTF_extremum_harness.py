@@ -180,6 +180,17 @@ def phase():
     d1 = np.max(abs(np.log10(qd(x)/coh(1.0)(x)))); gc = coh(best[1])(x); dd = gc - x
     print(f"phase-coherence mu=sqrt(1-r) vs quadrature: max gap {d1:.3f} dex at k=1; best a0 rescale k={best[1]:.2f} -> {best[0]:.3f} dex (SPARC scatter ~0.2 dex); coherence Delta peaks at gN={x[np.argmax(dd)]:.3f} a0 (quad 0.486), tail ~exp not 1/x")
 
+def proper():
+    """Which acceleration enters kappa_a?  A: body's proper accel (0 for geodesic).  B: acceleration of the rate-congruence = field g.
+    B has a price: the external-field effect (EFE).  Quasi-linear AQUAL, internal field g_i << external g_e (approximate)."""
+    mu = lambda s: s/np.sqrt(1+s*s); gq = ACC["DTF quad (n=2)"]
+    print("A (body proper accel): geodesic orbit a=0 -> kappa_eff=a0, mu=0 -> g_bar=0 for every orbit: degenerate, not a candidate")
+    print("B (congruence accel = field g = c^2 grad ln u, paper SS rate 'drive'; = body accel RELATIVE to congruence, a=v^2/r): what AQUAL uses")
+    print(f"{'g_e/a0':>7}{'G_eff/G perp':>14}{'G_eff/G par':>13}{'isolated g/gN @gi=.01':>23}{'@gi=.001':>10}")
+    for se in (0.03, 0.1, 0.3, 1.0, 2.0):
+        L = 1/(1+se*se); print(f"{se:>7.2f}{1/mu(se):>14.2f}{1/(mu(se)*(1+L)):>13.2f}{float(gq(0.01))/0.01:>23.2f}{float(gq(0.001))/0.001:>10.2f}")
+    print("EFE: uniform external field (locally removable in GR) changes internal dynamics. Isolated deep enhancement ~sqrt(a0/gN) is capped at ~1/mu(g_e). Milky Way at the Sun: g_e~2 a0.")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
@@ -190,4 +201,5 @@ if __name__ == "__main__":
     if "--maxent" in A: maxent()
     if "--relation" in A: relation()
     if "--phase" in A: phase()
+    if "--proper" in A: proper()
     if "--plot" in A: plot()
