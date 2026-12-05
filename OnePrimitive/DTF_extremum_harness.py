@@ -103,9 +103,22 @@ def controls():
     print("identity (bound system): rho*v^2 = 3 g^2/(4 pi G)  => 'density with motion' IS acceleration^2 = gravity-field energy density g^2/8piG")
     print(f"field energy density at a0 / critical density = {(a0**2/8)/(3*H0**2*c**2/8):.5f} (1/12pi^2={1/(12*np.pi**2):.5f}); with a0=cH0 it would be 1/3")
 
+def lagrangian():
+    """AQUAL form: L = -rho*Phi - (a0^2/8piG) F(y), y=|gradPhi|^2/a0^2, field eq div(mu gradPhi)=4piG rho, mu=F'(sqrt-arg)."""
+    from math import asinh
+    Fs = {"quad (DTF)": (lambda y: np.sqrt(y*(1+y)) - np.arcsinh(np.sqrt(y)), lambda y: np.sqrt(y/(1+y))),
+          "simple":     (lambda y: y - 2*np.sqrt(y) + 2*np.log1p(np.sqrt(y)), lambda y: np.sqrt(y)/(1+np.sqrt(y)))}
+    for n, (F, mu) in Fs.items():
+        y = np.logspace(-8, 6, 200001); d = np.gradient(F(y), y); err = np.max(np.abs(d/mu(y) - 1)[10:-10])
+        sl = np.log(F(1e-6)/F(1e-7))/np.log(10); big = [F(v) - v for v in (1e2, 1e4)]
+        print(f"{n:<11} F'=mu err {err:.1e} | small-y F~y^{sl:.3f} (deep: cubic 1.5) | F-y at y=1e2,1e4: {big[0]:+.2f},{big[1]:+.2f}")
+    print("quad: a0^2 F = g*kappa_eff - a0^2 asinh(g/a0): the geometric-mean product plus a log of (g+kappa_eff)/a0")
+    print("limits: small field ~ |gradPhi|^3/a0 (dilatation-invariant, 'native'); large field ~ |gradPhi|^2 (Newtonian/Poisson) + log correction")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
     if "--why" in A: why()
     if "--controls" in A: controls()
+    if "--lagrangian" in A: lagrangian()
     if "--plot" in A: plot()
