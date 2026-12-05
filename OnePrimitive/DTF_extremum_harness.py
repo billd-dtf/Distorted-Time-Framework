@@ -83,8 +83,29 @@ def plot():
     b.set(xlabel="r", ylabel="g", title="point mass: acceleration gate vs density gate (G=a0=1)"); b.legend(fontsize=7); b.grid(alpha=.3, which="both")
     fig.tight_layout(); fig.savefig("DTF_extremum.png", dpi=130); print("DTF_extremum.png")
 
+def hyb(X, Xc, k=2):  # user's inversion: far law g=sqrt(GM a0)/r is native; Newtonian switches on when control X > Xc
+    def f(M, r):
+        gN = M / r**2; gf = np.sqrt(M) / r; w = 1 / (1 + (Xc / X(M, r))**k); return gf + (gN - gf)*w
+    return f
+RHO = lambda M, r: 3*M / (4*np.pi*r**3)
+CONTROLS = {  # all four calibrated to knee at (M=1,r=1) so they differ only in WHAT controls the knee
+ "accel a=GM/r^2":    hyb(lambda M, r: M/r**2, 1.),
+ "motion v^2=GM/r":   hyb(lambda M, r: M/r, 1.),
+ "density rho":       hyb(RHO, 3/(4*np.pi)),
+ "rho*v^2 (dens+mot)": hyb(lambda M, r: RHO(M, r)*M/r, 3/(4*np.pi)),
+ "DTF quad (ref)":    CANDS["DTF quad (n=2)"],
+}
+def controls():
+    print(f"{'knee controlled by':<20}{'r_knee~M^e':>11}{'scat dex @fixed gN':>20}{'min g/gN':>10}")
+    for n, f in CONTROLS.items():
+        e, sc, mn = mscan(f); print(f"{n:<20}{e:>11.3f}{sc:>20.3f}{mn:>10.3f}")
+    c = 2.99792458e8; Mpc = 3.0856775815e22; H0 = 67.4e3/Mpc; a0 = c*H0/(2*np.pi)
+    print("identity (bound system): rho*v^2 = 3 g^2/(4 pi G)  => 'density with motion' IS acceleration^2 = gravity-field energy density g^2/8piG")
+    print(f"field energy density at a0 / critical density = {(a0**2/8)/(3*H0**2*c**2/8):.5f} (1/12pi^2={1/(12*np.pi**2):.5f}); with a0=cH0 it would be 1/3")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
     if "--why" in A: why()
+    if "--controls" in A: controls()
     if "--plot" in A: plot()
