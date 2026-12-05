@@ -115,10 +115,29 @@ def lagrangian():
     print("quad: a0^2 F = g*kappa_eff - a0^2 asinh(g/a0): the geometric-mean product plus a log of (g+kappa_eff)/a0")
     print("limits: small field ~ |gradPhi|^3/a0 (dilatation-invariant, 'native'); large field ~ |gradPhi|^2 (Newtonian/Poisson) + log correction")
 
+def entropy():
+    """Shannon-only route (no temperature, no area/4G): two independent rate-gradient spreads, local sigma_l=g and cosmic sigma_c=a0."""
+    dx = 0.002; x = np.arange(-30, 30, dx)
+    pdfs = {"gaussian": lambda s: np.exp(-x**2/(2*s*s))/np.sqrt(2*np.pi*s*s),
+            "uniform":  lambda s: np.where(abs(x) <= s*np.sqrt(3), 1/(2*s*np.sqrt(3)), 0.),
+            "laplace":  lambda s: np.exp(-abs(x)*np.sqrt(2)/s)*np.sqrt(2)/(2*s)}
+    h = lambda p: -np.sum(np.where(p > 1e-300, p*np.log(np.where(p > 1e-300, p, 1)), 0))*dx
+    Np = lambda p: np.exp(2*h(p))/(2*np.pi*np.e)        # Shannon entropy power
+    print(f"{'spread shape':<10}{'var(X+Y)':>10}{'N(X)+N(Y)':>11}{'N(X+Y)':>9}{'EPI ratio':>10}   (g=a0=1: quadrature predicts var 2)")
+    for n, f in pdfs.items():
+        a, b = f(1.0), f(1.0); c = np.convolve(a, b, "same")*dx; v = np.sum(c*x**2)*dx
+        print(f"{n:<10}{v:>10.4f}{Np(a)+Np(b):>11.4f}{Np(c):>9.4f}{Np(c)/(Np(a)+Np(b)):>10.4f}")
+    y = np.logspace(-9, -6, 5); gs = {"count-share mu=g/k": inv(lambda t: t/np.sqrt(1+t*t)), "entropy-share mu=g^2/k^2": inv(lambda t: t*t/(1+t*t))}
+    for n, g in gs.items():
+        sl = np.polyfit(np.log(y), np.log(g(y)), 1)[0]; print(f"{n:<26} deep slope dlng/dlng_bar = {sl:.3f} (flat curves need 0.500)")
+    m = np.linspace(-0.99, 0.99, 9); yy = m**2/(1-m**2); Fy = np.sqrt(yy*(1+yy)) - np.arcsinh(np.sqrt(yy)); Fm = m/(1-m**2) - np.arctanh(m)
+    print(f"F in the share mu=g/k:  F = mu/(1-mu^2) - artanh(mu), artanh(mu) = 1/2 logit(p), p=(1+mu)/2 ; max|F(y)-F(mu)| = {np.max(abs(abs(Fy)*np.sign(m)-Fm)):.1e}")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
     if "--why" in A: why()
     if "--controls" in A: controls()
     if "--lagrangian" in A: lagrangian()
+    if "--entropy" in A: entropy()
     if "--plot" in A: plot()
