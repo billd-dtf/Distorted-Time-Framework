@@ -191,6 +191,16 @@ def proper():
         L = 1/(1+se*se); print(f"{se:>7.2f}{1/mu(se):>14.2f}{1/(mu(se)*(1+L)):>13.2f}{float(gq(0.01))/0.01:>23.2f}{float(gq(0.001))/0.001:>10.2f}")
     print("EFE: uniform external field (locally removable in GR) changes internal dynamics. Isolated deep enhancement ~sqrt(a0/gN) is capped at ~1/mu(g_e). Milky Way at the Sun: g_e~2 a0.")
 
+def alpha():
+    """What the clock/entropy picture can and cannot say about alpha (the paper: 'DTF does NOT derive alpha')."""
+    e, eps0, hb, c_, me = 1.602176634e-19, 8.8541878128e-12, 1.054571817e-34, 2.99792458e8, 9.1093837015e-31
+    al = e**2/(4*np.pi*eps0*hb*c_); lam = hb/(me*c_); w = me*c_**2/hb
+    print(f"alpha=1/{1/al:.3f}; Coulomb energy at the clock's own radian length / hbar*omega_C = {e**2/(4*np.pi*eps0*lam)/(hb*w):.6f}  (= alpha: exact identity, i.e. alpha = r_e/lambda_C, not a derivation)")
+    wL = 0.375*al**2*me*c_**2/hb; A = (2/3)**8*al**5*me*c_**2/hb
+    print(f"H 2p->1s: omega={wL:.3e}/s, A={A:.3e}/s => ticks per decay omega/A={wL/A:.2e} = {wL/A*al**3:.2f}/alpha^3  (alpha^3 = alpha x (a_B/lambda)^2 dipole size: textbook QED)")
+    print(f"numerology: exp(-pi^2/2)=1/{1/np.exp(-np.pi**2/2):.2f} vs 1/{1/al:.3f} ({100*(1/np.exp(-np.pi**2/2)/(1/al)-1):+.1f}%): chance-level given how many combinations exist, NOT a result")
+    d = (2/(3*np.pi))*np.log(91187.6/0.51099895); print(f"running: electron-only one loop 1/alpha(M_Z)={1/al-d:.2f} (log of scale ratio ~ ln N; full SM ~128, from memory) => alpha is a relation to resolution scale")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
@@ -202,4 +212,5 @@ if __name__ == "__main__":
     if "--relation" in A: relation()
     if "--phase" in A: phase()
     if "--proper" in A: proper()
+    if "--alpha" in A: alpha()
     if "--plot" in A: plot()
