@@ -151,6 +151,20 @@ def maxent():
     print(f"G role: Newtonian field energy g^2/8piG = (a0^2/4piG) * KL, KL=y/2 nats  => G = a0^2/(4 pi * energy-per-nat-per-volume)")
     print(f"G <-> horizon count: G = pi c^5/(hbar H0^2 S_H), S_H={SH:.2e} nats (circular unless S_H is derived); one H0-quantum per R_H^3 misses G by {(a0**2/(8*np.pi*hb*H0**4/c_**3))/G:.1e}")
 
+def relation():
+    """Is G a constant or a relation?  G <-> stiffness K of u <-> areal density sigma of resolved states."""
+    c_, G, hb, Mpc, yr = 2.99792458e8, 6.6743e-11, 1.054571817e-34, 3.0856775815e22, 3.15576e7
+    K = c_**4/(8*np.pi*G); sig = c_**3/(4*G*hb)            # sigma = 1/(4 l_P^2): nats per m^2 (area-law normalisation, used as a DEFINITION)
+    print(f"stiffness of u: K=c^4/8piG={K:.3e} N ; areal state density sigma={sig:.3e} /m^2 ; K*2pi/(hbar c sigma) = {K*2*np.pi/(hb*c_*sig):.6f} (=1 => K = hbar c sigma/2pi)")
+    H0 = 67.4e3/Mpc; Om, OL = 0.315, 0.685; Hf = lambda a: H0*np.sqrt(Om*a**-3 + OL)
+    a = np.logspace(-6, 4, 200001)
+    def Reh(a0):  # future event horizon, proper radius at scale factor a0
+        m = a >= a0; aa = a[m]; f = 1/(aa**2*Hf(aa)); return c_*a0*np.sum(0.5*(f[1:]+f[:-1])*np.diff(aa))
+    for lab, a0 in (("today a=1", 1.0), ("z=1   a=.5", 0.5)):
+        R = Reh(a0); H = Hf(a0); S = np.pi*R**2*c_**3/(G*hb)
+        print(f"{lab}: R_eh={R/(c_*yr*1e9):.2f} Gly  S_eh={S:.2e} nats  dlnS/dt=2(H-c/R)={2*(H-c_/R)*yr:.2e}/yr")
+    print("if G = pi R_eh^2 c^3/(hbar S) with S fixed, dlnG/dt = 2(H-c/R) ~1e-11/yr; lunar-laser/planetary bounds on Gdot/G are ~1e-13/yr (from memory, not rechecked) => S must track R^2, or G is not tied to the evolving horizon")
+
 if __name__ == "__main__":
     A = sys.argv[1:]; only = A[A.index("--only") + 1] if "--only" in A else ""
     table(only)
@@ -159,4 +173,5 @@ if __name__ == "__main__":
     if "--lagrangian" in A: lagrangian()
     if "--entropy" in A: entropy()
     if "--maxent" in A: maxent()
+    if "--relation" in A: relation()
     if "--plot" in A: plot()
