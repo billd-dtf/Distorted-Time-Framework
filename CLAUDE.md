@@ -100,6 +100,8 @@ D1 status (2026-12-16, agreed with user):
 - Source check: `OnePrimitive/DTF_no_signalling_projection.py` puts an entangled pair on one
   Row-0 object read through two handles; no-signalling holds but is motivated, not derived.
   `OnePrimitive/DTF_o6_congruence.py`: vorticity is the non-integrability (no global `u`).
+- Row-0 link, user's words: "correlated by conservation, not a signal". So radiation, which
+  arrives at finite speed (GW170817), must use the Row-1 neighbour channel, not Row 0.
 
 Guiding hypothesis (not derived): gravitational waves are fundamentally temporal; Row 2
 carries and manifests them; Row 1 / `u` does not radiate independently.
