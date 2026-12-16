@@ -60,6 +60,8 @@ Use these consistently. Do not blur them.
   Row 2: emergent spatial structure.
 - DTF premise, in the user's words (2026-12-16): "all time is hyper local and relational.
   You must pick a single clock to ground your understanding of all others."
+  Follow-up, user's words: "any clock can serve as the ground this to me is the definition
+  of relational."
 - `u` is the physical clock rate, not the Compton frequency. `dτ = u dt`; `Φ = ω_C ∫ u dt`.
 - `π_u = 0` (OnePrimitive R5): `u` is not an independent propagating scalar. Preserve this
   unless a revision is explicitly proposed and flagged.
