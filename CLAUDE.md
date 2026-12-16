@@ -58,9 +58,8 @@ Use these consistently. Do not blur them.
 
 - Row 0: timeless substrate / constraint structure. Row 1: local relational clock rate `u`.
   Row 2: emergent spatial structure.
-- All time is hyper-local and relational. There is no global `t`. To describe change, ground
-  the description on a single chosen reference clock and read every other clock against it
-  (user's decision, 2026-12-16).
+- DTF premise, in the user's words (2026-12-16): "all time is hyper local and relational.
+  You must pick a single clock to ground your understanding of all others."
 - `u` is the physical clock rate, not the Compton frequency. `dτ = u dt`; `Φ = ω_C ∫ u dt`.
 - `π_u = 0` (OnePrimitive R5): `u` is not an independent propagating scalar. Preserve this
   unless a revision is explicitly proposed and flagged.
