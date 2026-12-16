@@ -89,6 +89,10 @@ D1 status (2026-12-16, agreed with user):
   that's it." No spatial notion is assumed at Row 1. Analogy: a water molecule in a river
   touches only a few others, but together they flow.
 - Influence is mutual, user's words: "yes, but the bias is always to slower."
+- Meaning of the bias, user's words: "all clocks don't want to tick - they want to return to
+  WDW that are trapped effectivly, ticking and possibly ticking faster as they have few and
+  few neigbours." Working interpretation, not yet a rule: more neighbours means slower
+  ticking (closer to timeless); fewer neighbours means faster.
 
 Guiding hypothesis (not derived): gravitational waves are fundamentally temporal; Row 2
 carries and manifests them; Row 1 / `u` does not radiate independently.
