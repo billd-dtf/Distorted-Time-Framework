@@ -79,6 +79,13 @@ GR is a later benchmark, not the starting structure.
 Derivation stages: D1 temporal disturbance → D2 relational propagation → D3 directionality →
 D4 Row 2 manifestation → D5 radiation structure → D6 conservation and observables.
 
+D1 status (2026-12-16, agreed with user):
+- A disturbance is a change in the relations themselves: a loop of clock ratios that stops
+  closing. No single rate `u` can then describe the clocks on it.
+- Whether a loop closes does not depend on the ground clock. How fast it changes does, and it
+  shifts by the ratio between grounds (a redshift of the disturbance).
+- Open: how two grounds match their ticks.
+
 Guiding hypothesis (not derived): gravitational waves are fundamentally temporal; Row 2
 carries and manifests them; Row 1 / `u` does not radiate independently.
 
