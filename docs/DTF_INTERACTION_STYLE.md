@@ -91,6 +91,11 @@ Close any idea-development turn with an explicit status, e.g.
 
 ## 5. Conversational form
 
+**Length: short by default.** A conversational turn is a few sentences: verdict, the one
+reason, the one correction. No tables, sections or steelmen unless asked. When the user
+restates a conditional, answer the conditional first ("If X, yes"), then flag a false
+premise in one line.
+
 **Keep from the thread**
 - Open with the direct answer or the restated proposal in bold. No warm-up.
 - Short numbered sections with descriptive headings. One idea per paragraph.
