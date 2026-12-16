@@ -93,6 +93,13 @@ D1 status (2026-12-16, agreed with user):
   WDW that are trapped effectivly, ticking and possibly ticking faster as they have few and
   few neigbours." Working interpretation, not yet a rule: more neighbours means slower
   ticking (closer to timeless); fewer neighbours means faster.
+- User's words: "all matter is a clock - this is DTF - also all clocks want to sync with the
+  slower bias but sync is easly disterbed. once clocks truely sync part of them connect to
+  row 0 - not all, but part. here is where conservation of energy takes of and changes to one
+  propigate to the other. reguarless of where they are in space"
+- Source check: `OnePrimitive/DTF_no_signalling_projection.py` puts an entangled pair on one
+  Row-0 object read through two handles; no-signalling holds but is motivated, not derived.
+  `OnePrimitive/DTF_o6_congruence.py`: vorticity is the non-integrability (no global `u`).
 
 Guiding hypothesis (not derived): gravitational waves are fundamentally temporal; Row 2
 carries and manifests them; Row 1 / `u` does not radiate independently.
