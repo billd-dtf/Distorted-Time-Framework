@@ -88,6 +88,7 @@ D1 status (2026-12-16, agreed with user):
 - Neighbour, user's definition: "a neighbour is a clock that can influence another clock.
   that's it." No spatial notion is assumed at Row 1. Analogy: a water molecule in a river
   touches only a few others, but together they flow.
+- Influence is mutual, user's words: "yes, but the bias is always to slower."
 
 Guiding hypothesis (not derived): gravitational waves are fundamentally temporal; Row 2
 carries and manifests them; Row 1 / `u` does not radiate independently.
